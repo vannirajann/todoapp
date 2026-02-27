@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Todo App</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    input {
+      padding: 10px;
+      width: 200px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    li {
+      list-style: none;
+      padding: 8px;
+      background: white;
+      margin: 5px auto;
+      width: 200px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>My Todo App</h1>
+
+  <input type="text" id="taskInput" placeholder="Enter task">
+  <button onclick="addTask()">Add</button>
+
+  <ul id="taskList"></ul>
+
+<script>
+  const API_URL = "http://localhost:5000/tasks";
+
+  async function addTask() {
+    const taskInput = document.getElementById("taskInput");
+    const title = taskInput.value;
+
+    if (!title) return;
+
+    await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title })
+    });
+
+    taskInput.value = "";
+    loadTasks();
+  }
+
+  async function loadTasks() {
+    const res = await fetch(API_URL);
+    const tasks = await res.json();
+
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach(task => {
+      const li = document.createElement("li");
+      li.textContent = task.title;
+      taskList.appendChild(li);
+    });
+  }
+
+  loadTasks();
+</script>
+
+</body>
+</html>
